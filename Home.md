@@ -1,53 +1,113 @@
 **## Welcome to the real-estate-finder wiki!**
-# Real Estate Finder: Detailed Explanation
 
-This document provides a comprehensive, step-by-step explanation for beginners on how the **Real Estate Finder** React project works. It describes:
 
-1. Project Entry Points and Build Configuration  
-2. `index.html` and `main.jsx` (Entry to React)  
-3. `App.jsx` (Root of Component Tree and Routing)  
-4. Components Folder (`/src/components`)  
-5. Pages Folder (`/src/pages`)  
-6. API Data (`db.json`) and JSON-Server  
-7. Tailwind & PostCSS Setup  
-8. Vite Configuration  
-9. How Files Interact and Call Each Other  
+# Real Estate Finder DEMO - DOCUMENTATION
+
+**By Koen Bulcke**  
 
 ---
 
-## 1. Project Entry Points and Build Configuration
+## Context and Objectives
 
-**`package.json`**  
-- Defines project metadata (`name`, `version`, `scripts`, `dependencies`, `devDependencies`).  
-- Important scripts:  
-  - `"dev": "vite"` — starts Vite’s development server for React.  
-  - `"server": "json-server --watch db.json --port 8000"` — runs JSON-Server on port 8000 to serve `db.json`.  
-  - `"start": "concurrently \"npm run server\" \"npm run dev\""` — runs both JSON-Server and Vite in parallel.  
+As part of the **C1617 : Frameworks JavaScript** course (LLLC, CSL), the final project aims to develop a web application that:
 
-**Dependencies**:  
-- `react`, `react-dom` — core React libraries.  
-- `react-router-dom` — client-side routing.  
-- `react-spinners` — loading spinner component.  
-- `prop-types` — runtime type checking for React props.  
+- Demonstrates use of **functional components** in React.  
+- Manages local state with **useState** and asynchronous calls with **useEffect**.  
+- Implements **routing** using React Router (at least 3 routes).  
+- Connects to a **REST API** (JSON-Server) for full **CRUD** functionality.  
+- Builds **forms** to add and edit property listings.  
+- Provides a **responsive interface** using **Tailwind CSS**.  
+- Uses a reusable **Layout** component (`Layout.jsx`) for the overall structure.  
+- Shows **user feedback** (loading indicators, error messages, success messages).
 
-**DevDependencies**:  
-- `vite`, `@vitejs/plugin-react` — build tool and React plugin for ES modules/HMR.  
-- `tailwindcss`, `postcss`, `autoprefixer` — CSS framework and processors.  
-- `json-server` — lightweight REST API server using `db.json`.  
-- `concurrently` — to run multiple npm scripts in parallel.  
-
-**Workflow**:  
-1. Run `npm install` to install dependencies.  
-2. Run `npm start` to launch both JSON-Server (`http://localhost:8000`) and Vite dev server (`http://localhost:5173`).  
-3. React app fetches data from `http://localhost:8000/properties`.  
+The chosen subject is a **real estate search and listing site** (houses, apartments, garages) for the Luxembourg market.
 
 ---
 
-## 2. `index.html` and `main.jsx` (Entry to React)
+## Project Structure
 
-### `index.html` (project root)
+```
+final-project/
+├── index.html
+├── package.json
+├── tailwind.config.js
+├── postcss.config.js
+├── vite.config.js
+├── db.json
+├── .gitignore
+└── src/
+    ├── main.jsx
+    ├── index.css
+    ├── App.jsx
+    ├── components/
+    │   ├── Layout.jsx
+    │   ├── NavBar.jsx
+    │   ├── HeroBanner.jsx
+    │   ├── InfoCard.jsx
+    │   ├── InfoSection.jsx
+    │   ├── Spinner.jsx
+    │   ├── PropertyList.jsx
+    │   └── PropertyListItem.jsx
+    └── pages/
+        ├── HomePage.jsx
+        ├── PropertiesPage.jsx
+        ├── AddProperty.jsx
+        ├── EditProperty.jsx
+        ├── PropertyDetail.jsx
+        ├── About.jsx
+        ├── Contact.jsx
+        └── NotFoundPage.jsx
+```
 
-\`\`\`html
+---
+
+## 1. Configuration and Tools
+
+- **Vite**  
+  - Fast bundler and dev server for React.  
+  - Script in `package.json`:  
+    ```json
+    "dev": "vite"
+    ```
+  - Local start: `npm run dev` → http://localhost:5173  
+
+- **JSON-Server**  
+  - Simulates a REST API from `db.json`.  
+  - Script:  
+    ```json
+    "server": "json-server --watch db.json --port 8000"
+    ```
+  - Endpoint: http://localhost:8000/properties  
+
+- **Concurrently**  
+  - Runs Vite and JSON-Server in parallel:  
+    ```json
+    "start": "concurrently "npm run server" "npm run dev""
+    ```
+
+- **Dependencies**  
+  - `react`, `react-dom`, `react-router-dom`  
+  - `tailwindcss`, `postcss`, `autoprefixer`  
+  - `react-spinners`, `prop-types`  
+
+- **DevDependencies**  
+  - `vite`, `@vitejs/plugin-react`, `json-server`, `eslint`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-security`, `concurrently`  
+
+- **Tailwind Configuration** (`tailwind.config.js`)  
+  - Specifies purge paths and any customizations.
+
+- **PostCSS Configuration** (`postcss.config.js`)  
+  - Loads `tailwindcss` and `autoprefixer`.
+
+- **Vite Configuration** (`vite.config.js`)  
+  - Uses `@vitejs/plugin-react` for JSX support and Fast Refresh.
+
+---
+
+## 2. Entry Point
+
+### `index.html`
+```html
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -56,29 +116,21 @@ This document provides a comprehensive, step-by-step explanation for beginners o
     <title>Real Estate Finder</title>
     <script type="module" src="/src/main.jsx"></script>
   </head>
-  <body>
+  <body class="bg-gray-50">
     <div id="root"></div>
   </body>
 </html>
-\`\`\`
-
-- **Purpose**: Single HTML file for Vite + React.  
-- Contains a `<div id="root"></div>` where the React app will mount.  
-- The `<script type="module" src="/src/main.jsx"></script>` tells Vite to load `main.jsx` as an ES module.  
+```
+- Contains the `<div id="root"></div>` where React will mount the app.  
+- Loads `main.jsx` as a module.
 
 ### `src/main.jsx`
-
-\`\`\`jsx
-/**
- * Entry point of the React application.
- * - Imports React, ReactDOM, BrowserRouter, App, and index.css.
- * - Renders <App /> inside <BrowserRouter> into <div id="root">.
- */
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import App from './App.jsx'
-import './index.css'  // Tailwind CSS import
+```jsx
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App.jsx';
+import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -86,40 +138,37 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <App />
     </BrowserRouter>
   </React.StrictMode>
-)
-\`\`\`
-
-- **ReactDOM.createRoot** finds `<div id="root">` from `index.html` and mounts the React application.  
-- **BrowserRouter** wraps `<App />` to enable client-side routing.  
-- **`index.css`** is imported here so Tailwind’s base, components, and utilities are applied globally.  
+);
+```
+- Initializes the React application.  
+- Wraps `<App />` in `<BrowserRouter>` to enable client-side routing.
 
 ---
 
-## 3. `App.jsx` (Root of Component Tree and Routing)
+## 3. Architecture & Routing
 
-\`\`\`jsx
+### `src/App.jsx`
+```jsx
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import HomePage from './pages/HomePage.jsx';
+import PropertiesPage from './pages/PropertiesPage.jsx';
+import AddProperty from './pages/AddProperty.jsx';
+import EditProperty from './pages/EditProperty.jsx';
+import PropertyDetail from './pages/PropertyDetail.jsx';
+import About from './pages/About.jsx';
+import Contact from './pages/Contact.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+
 /**
- * App.jsx
- *
- * Defines top-level routes using React Router v6.
- * Wraps all children in <Layout> to render NavBar + Outlet.
+ * <App /> defines all routes for the application.
+ * The parent route ("/") renders <Layout />, which contains NavBar and <Outlet />.
+ * Child routes are rendered inside <Outlet />.
  */
-import React from 'react'
-import { Routes, Route } from 'react-router-dom'
-import Layout from './components/Layout.jsx'
-import HomePage from './pages/HomePage.jsx'
-import PropertiesPage from './pages/PropertiesPage.jsx'
-import AddProperty from './pages/AddProperty.jsx'
-import EditProperty from './pages/EditProperty.jsx'
-import PropertyDetail from './pages/PropertyDetail.jsx'
-import About from './pages/About.jsx'
-import Contact from './pages/Contact.jsx'
-import NotFoundPage from './pages/NotFoundPage.jsx'
-
 function App() {
   return (
     <Routes>
-      {/* Root route uses Layout */}
       <Route path="/" element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="properties" element={<PropertiesPage />} />
@@ -131,51 +180,29 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
-  )
+  );
 }
 
-export default App
-\`\`\`
-
-- **`<Routes>`** and nested `<Route>` define paths.  
-- The `Layout` component wraps all child routes, ensuring NavBar is always visible.  
-- `index element={<HomePage />}` means path `/` loads `HomePage`.  
-- `path="properties"` loads `PropertiesPage` on `/properties`.  
-- Dynamic params: `edit/:id` and `property/:id` pass `id` to corresponding pages.  
-- `*` (catch-all) loads `NotFoundPage` for unknown routes.  
+export default App;
+```
+- Uses **React Router v6+**.  
+- `<Layout />` wraps NavBar and `<Outlet />` for child pages.
 
 ---
 
-## 4. Components Folder (`/src/components`)
+## 4. Reusable Components
 
-\`\`\`
-src/components/
-├── Layout.jsx
-├── NavBar.jsx
-├── HeroBanner.jsx
-├── InfoCard.jsx
-├── InfoSection.jsx
-├── Spinner.jsx
-├── PropertyList.jsx
-└── PropertyListItem.jsx
-\`\`\`
+### 4.1 `src/components/Layout.jsx`
+```jsx
+import React from 'react';
+import { Outlet } from 'react-router-dom';
+import NavBar from './NavBar.jsx';
 
-Each file is a self-contained React component that provides a specific piece of UI or layout logic. They are imported by page components or by other components.
-
----
-
-### 4.1. `Layout.jsx`
-
-\`\`\`jsx
 /**
  * Layout.jsx
- *
- * Renders NavBar and an <Outlet> where matched child routes render.
+ * - Parent component for all pages.
+ * - Always displays <NavBar /> and places child page in <Outlet />.
  */
-import React from 'react'
-import { Outlet } from 'react-router-dom'
-import NavBar from './NavBar.jsx'
-
 function Layout() {
   return (
     <div>
@@ -184,85 +211,68 @@ function Layout() {
         <Outlet />
       </main>
     </div>
-  )
+  );
 }
 
-export default Layout
-\`\`\`
+export default Layout;
+```
+- Provides a common layout with navigation.
 
-- **Purpose**: Acts as a wrapper for all pages.  
-- Always renders `<NavBar />` at the top.  
-- `<Outlet />` is replaced by whichever child route’s component matches (`HomePage`, `PropertiesPage`, etc.).  
+### 4.2 `src/components/NavBar.jsx`
+```jsx
+import React from 'react';
+import { NavLink } from 'react-router-dom';
 
----
-
-### 4.2. `NavBar.jsx`
-
-\`\`\`jsx
 /**
  * NavBar.jsx
- *
- * Red navigation bar with NavLink tabs for client-side navigation.
- * Active link is styled differently using isActive.
+ * - Fixed navigation bar at the top.
+ * - Uses <NavLink> to apply active styling for current route.
  */
-import React from 'react'
-import { NavLink } from 'react-router-dom'
-
 function NavBar() {
   return (
     <nav className="bg-red-600 text-white shadow-md">
       <div className="container mx-auto flex items-center justify-between py-3 px-4">
-        {/* Logo + Site Name */}
         <NavLink to="/" className="flex items-center space-x-2">
           <span className="text-3xl">🏡</span>
           <span className="text-2xl font-bold">Real Estate Finder</span>
         </NavLink>
-        {/* Navigation Links */}
         <div className="flex space-x-3">
           <NavLink
             to="/"
             end
             className={({ isActive }) =>
               `px-4 py-2 rounded text-sm font-medium ${
-                isActive
-                  ? "bg-black text-white"
-                  : "bg-red-500 text-white hover:bg-red-700"
+                isActive ? 'bg-black text-white' : 'bg-red-500 text-white hover:bg-red-700'
               }`
             }
           >
-            Accueil
+            Home
           </NavLink>
           <NavLink
             to="/properties"
             className={({ isActive }) =>
               `px-4 py-2 rounded text-sm font-medium ${
-                isActive
-                  ? "bg-black text-white"
-                  : "bg-red-500 text-white hover:bg-red-700"
+                isActive ? 'bg-black text-white' : 'bg-red-500 text-white hover:bg-red-700'
               }`
             }
           >
-            Annonces
+            Listings
           </NavLink>
           <NavLink
             to="/add"
             className={({ isActive }) =>
               `px-4 py-2 rounded text-sm font-medium ${
-                isActive
-                  ? "bg-black text-white"
-                  : "bg-red-500 text-white hover:bg-red-700"
+                isActive ? 'bg-black text-white' : 'bg-red-500 text-white hover:bg-red-700'
               }`
             }
           >
-            Ajouter
+            Add Listing
           </NavLink>
           <NavLink
             to="/about"
             className={({ isActive }) =>
               `px-4 py-2 rounded text-sm font-medium ${
-                isActive
-                  ? "bg-black text-white"
-                  : "bg-red-500 text-white hover:bg-red-700"
+                isActive ? 'bg-black text-white' : 'bg-red-500 text-white hover:bg-red-700'
               }`
             }
           >
@@ -272,9 +282,7 @@ function NavBar() {
             to="/contact"
             className={({ isActive }) =>
               `px-4 py-2 rounded text-sm font-medium ${
-                isActive
-                  ? "bg-black text-white"
-                  : "bg-red-500 text-white hover:bg-red-700"
+                isActive ? 'bg-black text-white' : 'bg-red-500 text-white hover:bg-red-700'
               }`
             }
           >
@@ -283,281 +291,230 @@ function NavBar() {
         </div>
       </div>
     </nav>
-  )
+  );
 }
 
-export default NavBar
-\`\`\`
+export default NavBar;
+```
+- Links for navigating between pages.
 
-- Uses `NavLink` instead of `Link` to detect `isActive` and conditionally apply styles.  
-- Contains links for all major routes: `/`, `/properties`, `/add`, `/about`, `/contact`.  
-- Active link gets a black background; inactive links get a red background with a darker hover state.  
+### 4.3 `src/components/HeroBanner.jsx`
+```jsx
+import React from 'react';
 
----
-
-### 4.3. `HeroBanner.jsx`
-
-\`\`\`jsx
 /**
  * HeroBanner.jsx
- *
- * Displays a large red banner with heading and subheading on HomePage.
+ * - Red banner at the top of the homepage.
+ * - Responsive title and subtitle, centered.
  */
-import React from 'react'
-
 function HeroBanner() {
   return (
     <section className="bg-red-600 text-white">
       <div className="container mx-auto text-center py-12 px-4">
         <h1 className="text-4xl md:text-5xl font-extrabold mb-2">
-          Trouvez votre nouvelle maison
+          Find Your New Home
         </h1>
-        <p className="text-lg md:text-xl">
-          Parcourez les meilleures annonces immobilières
-        </p>
+        <p className="text-lg md:text-xl">Browse the best real estate listings</p>
       </div>
     </section>
-  )
+  );
 }
 
-export default HeroBanner
-\`\`\`
+export default HeroBanner;
+```
+- Used on the homepage for a strong visual.
 
-- Purely presentational: renders a big red section with a headline and subheadline.  
-- Used only on the HomePage.  
+### 4.4 `src/components/InfoCard.jsx`
+```jsx
+import React from 'react';
+import PropTypes from 'prop-types';
 
----
-
-### 4.4. `InfoCard.jsx`
-
-\`\`\`jsx
 /**
  * InfoCard.jsx
- *
- * Reusable card wrapper. Takes `bgColor` prop for background class and `children` content.
+ * - Creates a card with a configurable background color.
+ * - Uses props.children to render nested content.
  */
-import React from 'react'
-import PropTypes from 'prop-types'
-
-function InfoCard({ bgColor, children }) {
+function InfoCard(props) {
   return (
-    <div className={`${bgColor} rounded-lg shadow-md p-6`}>
-      {children}
+    <div className={`${props.bgColor} rounded-lg shadow-md p-6`}>
+      {props.children}
     </div>
-  )
+  );
 }
 
 InfoCard.propTypes = {
   bgColor: PropTypes.string,
-  children: PropTypes.node
-}
+  children: PropTypes.node,
+};
 
 InfoCard.defaultProps = {
-  bgColor: 'bg-gray-100'
-}
+  bgColor: 'bg-gray-100',
+};
 
-export default InfoCard
-\`\`\`
+export default InfoCard;
+```
+- A simple, reusable card container.
 
-- A generic “card” component that applies a background color (via `bgColor` prop), rounded corners, shadow, and padding.  
-- Wraps whatever children you pass inside.  
-- Used in `InfoSection.jsx` for buyer/seller cards.  
+### 4.5 `src/components/InfoSection.jsx`
+```jsx
+import React from 'react';
+import InfoCard from './InfoCard.jsx';
+import { Link } from 'react-router-dom';
 
----
-
-### 4.5. `InfoSection.jsx`
-
-\`\`\`jsx
 /**
  * InfoSection.jsx
- *
- * Displays two InfoCard components (for buyers and sellers) side by side on md+ screens,
- * stacked on mobile.
+ * - Displays two InfoCard side by side (one for buyers, one for sellers).
+ * - Uses a responsive grid (md:grid-cols-2).
  */
-import React from 'react'
-import InfoCard from './InfoCard.jsx'
-import { Link } from 'react-router-dom'
-
 function InfoSection() {
   return (
     <section className="container mx-auto py-8 px-4">
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Buyer card */}
         <InfoCard bgColor="bg-gray-100">
-          <h2 className="text-xl font-bold mb-2">Pour les acheteurs</h2>
+          <h2 className="text-xl font-bold mb-2">For Buyers</h2>
           <p className="text-gray-700 mb-4">
-            Découvrez les meilleures annonces immobilières et trouvez votre
-            maison de rêve dès aujourd'hui.
+            Discover the best real estate listings and find your dream home today.
           </p>
           <Link
             to="/properties"
             className="inline-block bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors text-sm font-medium"
           >
-            Parcourir les propriétés
+            Browse Listings
           </Link>
         </InfoCard>
-
-        {/* Seller card */}
         <InfoCard bgColor="bg-red-100">
-          <h2 className="text-xl font-bold mb-2">Pour les vendeurs</h2>
+          <h2 className="text-xl font-bold mb-2">For Sellers</h2>
           <p className="text-gray-700 mb-4">
-            Publiez votre annonce en quelques minutes et atteignez des milliers
-            d'acheteurs potentiels.
+            Post your listing in minutes and reach thousands of potential buyers.
           </p>
           <Link
             to="/add"
             className="inline-block bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors text-sm font-medium"
           >
-            Ajouter une propriété
+            Add a Listing
           </Link>
         </InfoCard>
       </div>
     </section>
-  )
+  );
 }
 
-export default InfoSection
-\`\`\`
+export default InfoSection;
+```
+- Encourages users to browse or add listings.
 
-- Places two `InfoCard` components in a responsive grid: two columns on medium+ screens, one column on smaller screens.  
-- Buyer card (light gray background) links to `/properties`.  
-- Seller card (light red background) links to `/add`.  
+### 4.6 `src/components/Spinner.jsx`
+```jsx
+import React from 'react';
+import PropTypes from 'prop-types';
+import { ClipLoader } from 'react-spinners';
 
----
-
-### 4.6. `Spinner.jsx`
-
-\`\`\`jsx
 /**
  * Spinner.jsx
- *
- * Wraps a `ClipLoader` spinner from react-spinners to display loading states.
+ * - Displays a centered loader (ClipLoader) with customizable color, size, and loading boolean.
  */
-import React from 'react'
-import PropTypes from 'prop-types'
-import { ClipLoader } from 'react-spinners'
-
-function Spinner({ color, size, loading }) {
+function Spinner(props) {
   return (
     <div className="flex items-center justify-center py-8">
-      <ClipLoader color={color} size={size} loading={loading} />
+      <ClipLoader color={props.color} size={props.size} loading={props.loading} />
     </div>
-  )
+  );
 }
 
 Spinner.propTypes = {
   color: PropTypes.string,
   size: PropTypes.number,
-  loading: PropTypes.bool
-}
+  loading: PropTypes.bool,
+};
 
 Spinner.defaultProps = {
-  color: "#dc2626",  // Tailwind red-600
+  color: '#dc2626',
   size: 50,
-  loading: true
-}
+  loading: true,
+};
 
-export default Spinner
-\`\`\`
+export default Spinner;
+```
+- Indicates loading of asynchronous data.
 
-- A small wrapper around `react-spinners`’ `ClipLoader`.  
-- Takes `color`, `size`, and `loading` props.  
-- Centers the spinner horizontally.  
-- Used in pages to indicate loading/fetching state.  
+### 4.7 `src/components/PropertyList.jsx`
+```jsx
+import React from 'react';
+import PropTypes from 'prop-types';
 
----
-
-### 4.7. `PropertyList.jsx`
-
-\`\`\`jsx
 /**
  * PropertyList.jsx
- *
- * Wrapper for a grid of PropertyListItem children.
- * - `title` prop for the section heading.
- * - `children` are <PropertyListItem /> components.
+ * - Displays a section with a title and a grid of child cards (props.children).
+ * - Used for listing property cards.
  */
-import React from 'react'
-import PropTypes from 'prop-types'
-
-function PropertyList({ title, children }) {
+function PropertyList(props) {
   return (
     <section className="container mx-auto py-6 px-4">
-      <h2 className="text-3xl font-bold text-red-600 mb-6">{title}</h2>
-      <div className="grid gap-6 md:grid-cols-3">
-        {children}
-      </div>
+      <h2 className="text-3xl font-bold text-red-600 mb-6">{props.title}</h2>
+      <div className="grid gap-6 md:grid-cols-3">{props.children}</div>
     </section>
-  )
+  );
 }
 
 PropertyList.propTypes = {
   title: PropTypes.string.isRequired,
-  children: PropTypes.node.isRequired
-}
+  children: PropTypes.node.isRequired,
+};
 
-export default PropertyList
-\`\`\`
+export default PropertyList;
+```
+- Reused on homepage and listings page.
 
-- Renders a section with a heading (`title`) in red.  
-- Arranges `children` in a responsive grid: 1 column on small screens, 3 columns on medium+ screens.  
+### 4.8 `src/components/PropertyListItem.jsx`
+```jsx
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import PropTypes from 'prop-types';
 
----
-
-### 4.8. `PropertyListItem.jsx`
-
-\`\`\`jsx
 /**
  * PropertyListItem.jsx
- *
- * Single property card showing:
- * - Title (in a red banner)
- * - Location, price (red, bold), and a truncated description (100 chars) with Plus/Moins toggle.
- * - Footer with "Voir détails" Link to `/property/:id`
+ * - Displays a single property card:
+ *   • Title
+ *   • Location
+ *   • Price (formatted)
+ *   • Truncated or full description with toggle
+ *   • “View Details” button links to /property/:id
  */
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
-import PropTypes from 'prop-types'
-
-function PropertyListItem({ property }) {
-  // Local state: whether description is expanded
-  const [isExpanded, setIsExpanded] = useState(false)
-  const toggleExpand = () => setIsExpanded(prev => !prev)
-  const truncated = property.description.substring(0, 100) + '…'
+function PropertyListItem(props) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const toggleExpand = () => setIsExpanded(prev => !prev);
+  const truncated = props.property.description.substring(0, 100) + '…';
 
   return (
     <div className="flex flex-col bg-white rounded-lg shadow-md hover:shadow-xl overflow-hidden">
-      {/* Red title banner */}
       <div className="bg-red-600 p-4">
-        <h3 className="text-lg font-semibold text-white">{property.title}</h3>
+        <h3 className="text-lg font-semibold text-white">{props.property.title}</h3>
       </div>
-      {/* Body */}
       <div className="flex-grow p-4 space-y-2">
-        <p className="text-gray-700">📍 {property.location}</p>
+        <p className="text-gray-700">📍 {props.property.location}</p>
         <p className="text-red-600 font-bold">
-          €{Number(property.price).toLocaleString()}
+          €{Number(props.property.price).toLocaleString()}
         </p>
         <p className="text-gray-600 text-sm">
-          {isExpanded ? property.description : truncated}
+          {isExpanded ? props.property.description : truncated}
           <button
             onClick={toggleExpand}
             className="ml-1 text-red-600 font-medium hover:underline focus:outline-none"
           >
-            {isExpanded ? 'Moins' : 'Plus'}
+            {isExpanded ? 'Less' : 'More'}
           </button>
         </p>
       </div>
-      {/* Footer */}
       <div className="p-4 bg-gray-50">
         <Link
-          to={`/property/${property.id}`}
+          to={`/property/${props.property.id}`}
           className="inline-block bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors text-sm font-medium"
         >
-          Voir détails
+          View Details
         </Link>
       </div>
     </div>
-  )
+  );
 }
 
 PropertyListItem.propTypes = {
@@ -566,135 +523,826 @@ PropertyListItem.propTypes = {
     title: PropTypes.string.isRequired,
     location: PropTypes.string.isRequired,
     price: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-    description: PropTypes.string.isRequired
-  }).isRequired
-}
+    description: PropTypes.string.isRequired,
+  }).isRequired,
+};
 
-export default PropertyListItem
-\`\`\`
-
-- Renders a card for a single property:  
-  1. **Header (red banner)**: shows `property.title`.  
-  2. **Body**:  
-     - Location (with 📍 emoji).  
-     - Price (formatted with commas and preceded by “€”).  
-     - Description: truncated to 100 characters by default, with a “Plus” button to expand and “Moins” to collapse. This toggle is managed by local `isExpanded` state.  
-  3. **Footer**: a “Voir détails” button that links to `/property/:id`, where `:id` is the property’s ID.  
+export default PropertyListItem;
+```
+- Each card toggles between truncated and full description.
 
 ---
 
-## 5. Pages Folder (`/src/pages`)
+## 5. Pages & Business Logic
 
-```
-src/pages/
-├── HomePage.jsx
-├── PropertiesPage.jsx
-├── AddProperty.jsx
-├── EditProperty.jsx
-├── PropertyDetail.jsx
-├── About.jsx
-├── Contact.jsx
-└── NotFoundPage.jsx
-```
+### 5.1 `src/pages/HomePage.jsx`
+```jsx
+import React, { useEffect, useState } from 'react';
+import HeroBanner from '../components/HeroBanner.jsx';
+import InfoSection from '../components/InfoSection.jsx';
+import PropertyList from '../components/PropertyList.jsx';
+import PropertyListItem from '../components/PropertyListItem.jsx';
+import Spinner from '../components/Spinner.jsx';
 
-Each file in `src/pages/` corresponds to a route defined in `App.jsx`. Page components typically handle data fetching, form submission, and arrange various components to build a view.
-
----
-
-### 5.1. `HomePage.jsx`
-
-\`\`\`jsx
 /**
  * HomePage.jsx
- *
- * The landing (/) page. Fetches the 3 most recent properties and displays:
- * - <HeroBanner />
- * - <InfoSection />
- * - <PropertyList title="Annonces récentes" /> containing 3 <PropertyListItem /> cards.
+ * - Route: '/'
+ * - Fetches all properties (GET /properties).
+ * - Sorts by id descending, takes the first 3.
+ * - Displays HeroBanner, InfoSection, then 3 PropertyListItem cards.
+ * - Manages loading and error states.
  */
-import React, { useEffect, useState } from 'react'
-import HeroBanner from '../components/HeroBanner.jsx'
-import InfoSection from '../components/InfoSection.jsx'
-import PropertyList from '../components/PropertyList.jsx'
-import PropertyListItem from '../components/PropertyListItem.jsx'
-import Spinner from '../components/Spinner.jsx'
-
 function HomePage() {
-  const [properties, setProperties] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetch("http://localhost:8000/properties")
-      .then(res => {
-        if (!res.ok) throw new Error("Error fetching properties")
-        return res.json()
+      .then((res) => {
+        if (!res.ok) throw new Error("Fetch error");
+        return res.json();
       })
-      .then(data => {
-        // Sort descending by id and take first 3
-        const sortedDesc = [...data].sort((a, b) => b.id - a.id)
-        setProperties(sortedDesc.slice(0, 3))
-        setLoading(false)
+      .then((data) => {
+        const sortedDesc = [...data].sort((a, b) => b.id - a.id);
+        setProperties(sortedDesc.slice(0, 3));
+        setLoading(false);
       })
-      .catch(err => {
-        console.error(err)
-        setError(err.message)
-        setLoading(false)
-      })
-  }, [])
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
 
-  // While data is loading, show a spinner
   if (loading) {
     return (
       <div className="container mx-auto py-8 px-4 text-center">
         <Spinner color="#dc2626" size={60} loading={true} />
         <p>Loading recent listings…</p>
       </div>
-    )
+    );
   }
-
-  // If there was an error fetching, display it
   if (error) {
     return (
       <div className="container mx-auto py-8 px-4 text-center">
         <p className="text-red-600">Error: {error}</p>
       </div>
-    )
+    );
   }
 
-  // Once data is loaded without error:
   return (
     <div>
       <HeroBanner />
       <InfoSection />
-      <PropertyList title="Annonces récentes">
-        {properties.map(property => (
+      <PropertyList title="Recent Listings">
+        {properties.map((property) => (
           <PropertyListItem key={property.id} property={property} />
         ))}
       </PropertyList>
     </div>
-  )
+  );
 }
 
-export default HomePage
-\`\`\`
+export default HomePage;
+```
+- Displays the three most recent property listings.
 
-- **useEffect**: Runs once on component mount.  
-  1. Issues `fetch("http://localhost:8000/properties")` to retrieve all properties.  
-  2. If unsuccessful (`!res.ok`), throws an error.  
-  3. On success, sorts the array by `id` descending so newest come first.  
-  4. Uses `slice(0, 3)` to take only the first three items—these are “Annonces récentes.”  
-  5. Updates `properties` state and sets `loading` to `false`.  
+### 5.2 `src/pages/PropertiesPage.jsx`
+```jsx
+import React, { useEffect, useState } from 'react';
+import PropertyList from '../components/PropertyList.jsx';
+import PropertyListItem from '../components/PropertyListItem.jsx';
+import Spinner from '../components/Spinner.jsx';
 
-- **State variables**:  
-  - `properties`: array of property objects to render.  
-  - `loading`: boolean, `true` while the fetch is ongoing.  
-  - `error`: string, contains error message if fetch fails.  
+/**
+ * PropertiesPage.jsx
+ * - Route: '/properties'
+ * - Fetches all properties (GET /properties).
+ * - Sorts by id descending and displays all.
+ * - Manages loading and error states.
+ */
+function PropertiesPage() {
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-- **Conditional rendering**:  
-  - If `loading` is `true`, return a centered `<Spinner />` and a “Loading…” message.  
-  - If `error` is non-null, show a red error message.  
-  - Otherwise, render:  
-    1. `<HeroBanner />` (big red header).  
-    2. `<InfoSection />` (buyer/seller cards).  
-    3. `<PropertyList title="Annonces récentes">` containing three `<PropertyListItem />` cards.  
+  useEffect(() => {
+    fetch("http://localhost:8000/properties")
+      .then((res) => {
+        if (!res.ok) throw new Error("Fetch error");
+        return res.json();
+      })
+      .then((data) => {
+        const sortedDesc = [...data].sort((a, b) => b.id - a.id);
+        setProperties(sortedDesc);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4 text-center">
+        <Spinner color="#dc2626" size={60} loading={true} />
+        <p>Loading all listings…</p>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="container mx-auto py-8 px-4 text-center">
+        <p className="text-red-600">Error: {error}</p>
+      </div>
+    );
+  }
+
+  return (
+    <PropertyList title="All Listings">
+      {properties.map((property) => (
+        <PropertyListItem key={property.id} property={property} />
+      ))}
+    </PropertyList>
+  );
+}
+
+export default PropertiesPage;
+```
+- Displays all property listings.
+
+### 5.3 `src/pages/AddProperty.jsx`
+```jsx
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Spinner from '../components/Spinner.jsx';
+
+/**
+ * AddProperty.jsx
+ * - Route: '/add'
+ * - Controlled form for adding a new property listing.
+ * - Validates required fields and positive price.
+ * - Sends POST /properties to the API.
+ * - Shows loading, error, and success feedback.
+ * - Redirects to '/' after a successful addition.
+ */
+function AddProperty() {
+  const initialForm = { title: "", location: "", price: "", description: "" };
+  const [formData, setFormData] = useState(initialForm);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleClear = () => {
+    setFormData(initialForm);
+    setError("");
+    setSuccess(false);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const { title, location, price, description } = formData;
+
+    if (!title || !location || !price || !description) {
+      setError("⚠️ All fields are required.");
+      setSuccess(false);
+      return;
+    }
+    const parsedPrice = parseFloat(price);
+    if (isNaN(parsedPrice) || parsedPrice <= 0) {
+      setError("⚠️ Price must be greater than 0.");
+      setSuccess(false);
+      return;
+    }
+
+    setLoading(true);
+    fetch("http://localhost:8000/properties", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, location, price: parsedPrice, description }),
+    })
+      .then((res) => {
+        setLoading(false);
+        if (!res.ok) throw new Error("Add failed.");
+        return res.json();
+      })
+      .then((newProp) => {
+        setError("");
+        setSuccess(true);
+        setTimeout(() => navigate("/"), 1000);
+      })
+      .catch((err) => {
+        setLoading(false);
+        setError(err.message);
+        setSuccess(false);
+      });
+  };
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <div className="bg-white rounded-lg shadow-lg overflow-hidden max-w-lg mx-auto">
+        <div className="bg-red-600 p-4">
+          <h2 className="text-2xl font-semibold text-white">Add a Property</h2>
+        </div>
+        <div className="p-6 space-y-4">
+          {error && <p className="text-red-600 font-medium">{error}</p>}
+          {success && <p className="text-green-600 font-medium">✅ Property added successfully! Redirecting…</p>}
+          {loading && <Spinner color="#dc2626" size={50} loading={true} />}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              type="text"
+              name="title"
+              placeholder="Property Title"
+              value={formData.title}
+              onChange={handleChange}
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            />
+            <input
+              type="text"
+              name="location"
+              placeholder="Location (City & Neighborhood)"
+              value={formData.location}
+              onChange={handleChange}
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            />
+            <input
+              type="number"
+              name="price"
+              placeholder="Price (€)"
+              value={formData.price}
+              onChange={handleChange}
+              min="0"
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            />
+            <textarea
+              name="description"
+              placeholder="Detailed Description"
+              value={formData.description}
+              onChange={handleChange}
+              rows={6}
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            ></textarea>
+            <div className="flex gap-4">
+              <button
+                type="submit"
+                className="bg-red-600 text-white px-6 py-2 rounded hover:bg-red-700 transition-colors"
+              >
+                Add
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="bg-gray-300 text-gray-800 px-6 py-2 rounded hover:bg-gray-400 transition-colors"
+              >
+                Clear
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default AddProperty;
+```
+- Includes number input with `min="0"` to prevent negative.
+
+### 5.4 `src/pages/EditProperty.jsx`
+```jsx
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import Spinner from '../components/Spinner.jsx';
+
+/**
+ * EditProperty.jsx
+ * - Route: '/edit/:id'
+ * - Fetches the property to edit (GET /properties/:id).
+ * - Prefills form with existing data.
+ * - PUT /properties/:id to save changes.
+ * - DELETE /properties/:id to delete.
+ * - Redirects to /properties after success.
+ */
+function EditProperty() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({ title: "", location: "", price: "", description: "" });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    fetch(`http://localhost:8000/properties/${id}`)
+      .then((res) => {
+        if (res.status === 404) throw new Error("Property not found");
+        if (!res.ok) throw new Error("Fetch error");
+        return res.json();
+      })
+      .then((data) => {
+        setFormData({
+          title: data.title,
+          location: data.location,
+          price: data.price.toString(),
+          description: data.description,
+        });
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+        setLoading(false);
+      });
+  }, [id]);
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const { title, location, price, description } = formData;
+
+    if (!title || !location || !price || !description) {
+      setError("⚠️ All fields are required.");
+      setSuccess(false);
+      return;
+    }
+    const parsedPrice = parseFloat(price);
+    if (isNaN(parsedPrice) || parsedPrice <= 0) {
+      setError("⚠️ Price must be greater than 0.");
+      setSuccess(false);
+      return;
+    }
+
+    setLoading(true);
+    fetch(`http://localhost:8000/properties/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, location, price: parsedPrice, description }),
+    })
+      .then((res) => {
+        setLoading(false);
+        if (!res.ok) throw new Error("Update failed.");
+        return res.json();
+      })
+      .then((updated) => {
+        setError("");
+        setSuccess(true);
+        setTimeout(() => navigate("/properties"), 1000);
+      })
+      .catch((err) => {
+        setLoading(false);
+        setError(err.message);
+        setSuccess(false);
+      });
+  };
+
+  const handleDelete = () => {
+    if (confirm("Are you sure you want to delete?")) {
+      setDeleting(true);
+      fetch(`http://localhost:8000/properties/${id}`, { method: "DELETE" })
+        .then((res) => {
+          setDeleting(false);
+          if (!res.ok) throw new Error("Delete failed.");
+          navigate("/properties");
+        })
+        .catch((err) => {
+          setError(err.message);
+          setDeleting(false);
+        });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4 text-center">
+        <Spinner color="#dc2626" size={60} loading={true} />
+        <p>Loading details…</p>
+      </div>
+    );
+  }
+  if (error && !deleting) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <p className="text-red-600">Error: {error}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <div className="bg-white rounded-lg shadow-lg overflow-hidden max-w-lg mx-auto">
+        <div className="bg-red-600 p-4">
+          <h2 className="text-2xl font-semibold text-white">Edit Listing</h2>
+        </div>
+        <div className="p-6 space-y-4">
+          {error && <p className="text-red-600 font-medium">{error}</p>}
+          {success && <p className="text-green-600 font-medium">✅ Update successful! Redirecting…</p>}
+          {deleting && <Spinner color="#dc2626" size={50} loading={true} />}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              type="text"
+              name="title"
+              placeholder="Title"
+              value={formData.title}
+              onChange={handleChange}
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            />
+            <input
+              type="text"
+              name="location"
+              placeholder="Location"
+              value={formData.location}
+              onChange={handleChange}
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            />
+            <input
+              type="number"
+              name="price"
+              placeholder="Price (€)"
+              value={formData.price}
+              onChange={handleChange}
+              min="0"
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            />
+            <textarea
+              name="description"
+              placeholder="Description"
+              value={formData.description}
+              onChange={handleChange}
+              rows={6}
+              className="w-full border-gray-300 border rounded-lg p-3 focus:ring-2 focus:ring-red-400"
+            ></textarea>
+            <div className="flex gap-4">
+              <button
+                type="submit"
+                className="bg-red-600 text-white px-6 py-2 rounded hover:bg-red-700 transition-colors"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="bg-red-600 text-white px-6 py-2 rounded hover:bg-red-700 transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default EditProperty;
+```
+- Handles editing and deletion of a listing.
+
+### 5.5 `src/pages/PropertyDetail.jsx`
+```jsx
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import Spinner from '../components/Spinner.jsx';
+
+/**
+ * PropertyDetail.jsx
+ * - Route: '/property/:id'
+ * - Fetches a property detail (GET /properties/:id).
+ * - Displays title, location, price, full description.
+ * - "Delete" button performs DELETE /properties/:id and redirects to /properties.
+ */
+function PropertyDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    fetch(`http://localhost:8000/properties/${id}`)
+      .then((res) => {
+        if (res.status === 404) throw new Error("Property not found");
+        if (!res.ok) throw new Error("Fetch error");
+        return res.json();
+      })
+      .then((data) => {
+        setProperty(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+        setLoading(false);
+      });
+  }, [id]);
+
+  const handleDelete = () => {
+    if (confirm("Are you sure you want to delete?")) {
+      setDeleting(true);
+      fetch(`http://localhost:8000/properties/${id}`, { method: "DELETE" })
+        .then((res) => {
+          setDeleting(false);
+          if (!res.ok) throw new Error("Delete failed."); 
+          navigate("/properties");
+        })
+        .catch((err) => {
+          console.error(err);
+          setError(err.message);
+          setDeleting(false);
+        });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto py-8 px-4 text-center">
+        <Spinner color="#dc2626" size={60} loading={true} />
+        <p>Loading details…</p>
+      </div>
+    );
+  }
+  if (error && !deleting) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <p className="text-red-600">Error: {error}</p>
+      </div>
+    );
+  }
+  if (!property) {
+    return (
+      <div className="container mx-auto py-8 px-4">
+        <p className="text-red-600">Property not found.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div className="bg-red-600 p-4">
+          <h2 className="text-2xl font-semibold text-white">{property.title}</h2>
+        </div>
+        <div className="p-6 space-y-4">
+          <p className="text-gray-700">
+            <span className="font-semibold">📍 Location:</span> {property.location}
+          </p>
+          <p className="text-red-600 font-bold">
+            <span className="font-semibold">💰 Price:</span> €
+            {Number(property.price).toLocaleString()}
+          </p>
+          <div>
+            <span className="font-semibold">📝 Description:</span>
+            <p className="mt-2 text-gray-600">{property.description}</p>
+          </div>
+        </div>
+        <div className="bg-gray-50 p-6 flex justify-end">
+          <button
+            onClick={handleDelete}
+            className="bg-red-600 text-white px-5 py-2 rounded hover:bg-red-700 transition-colors"
+            disabled={deleting}
+          >
+            {deleting ? "Deleting…" : "Delete Listing"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default PropertyDetail;
+```
+- Displays full details and allows deletion.
+
+---
+
+## 6. Static Pages
+
+### `src/pages/About.jsx`
+```jsx
+import React from 'react';
+
+/**
+ * About.jsx
+ * - Route: '/about'
+ * - Static page describing the project, author, and course.
+ */
+function About() {
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <div className="bg-white rounded-lg shadow-lg p-6">
+        <h2 className="text-2xl font-semibold mb-4">About</h2>
+        <p className="text-gray-700 mb-2">
+          This project was built by Koen Bulcke for the C1617 : Frameworks JavaScript course at LLLC (CSL). 
+          It demonstrates proficiency in React components, state management, routing, CRUD operations, and responsive design.
+        </p>
+        <ul className="list-disc ml-6 text-gray-700">
+          <li>Functional Components</li>
+          <li>React Hooks (useState, useEffect)</li>
+          <li>React Router for navigation</li>
+          <li>CRUD with JSON-Server</li>
+          <li>Responsive UI with Tailwind CSS</li>
+          <li>User feedback (loading, errors, success)</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export default About;
+```
+
+### `src/pages/Contact.jsx`
+```jsx
+import React from 'react';
+
+/**
+ * Contact.jsx
+ * - Route: '/contact'
+ * - Displays contact details for Koen Bulcke.
+ */
+function Contact() {
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <div className="bg-white rounded-lg shadow-lg p-6 max-w-md mx-auto">
+        <h2 className="text-2xl font-semibold mb-4">Contact</h2>
+        <p className="text-gray-700 mb-2"><strong>Name:</strong> Koen Bulcke</p>
+        <p className="text-gray-700 mb-2"><strong>Email:</strong> koen.bulcke@gmail.com</p>
+        <p className="text-gray-700"><strong>Phone:</strong> +32 472 39 80 90</p>
+      </div>
+    </div>
+  );
+}
+
+export default Contact;
+```
+
+### `src/pages/NotFoundPage.jsx`
+```jsx
+import React from 'react';
+
+/**
+ * NotFoundPage.jsx
+ * - Route: any undefined path
+ * - Displays "404 – Page Not Found".
+ */
+function NotFoundPage() {
+  return (
+    <div className="container mx-auto py-8 px-4 text-center">
+      <h2 className="text-3xl font-bold text-red-600">404 – Page Not Found</h2>
+      <p className="text-gray-700 mt-4">
+        Sorry, the page you are looking for does not exist.
+      </p>
+    </div>
+  );
+}
+
+export default NotFoundPage;
+```
+
+---
+
+## 7. State Management & Hooks
+
+- **useState**: manages local state for data, loading, error, success, deleting, isExpanded.
+- **useEffect**: fetches data on component mount or when a parameter (`:id`) changes.
+- **useParams** (React Router): retrieves `:id` from the URL for EditProperty and PropertyDetail.
+- **useNavigate** (React Router): redirects after create, update, or delete operations.
+
+---
+
+## 8. API Integration & CRUD
+
+- **`db.json`** contains a `"properties"` array with objects:
+  ```json
+  {
+    "properties": [
+      {
+        "id": 1,
+        "title": "Spacious family home in Kirchberg",
+        "location": "Kirchberg, Luxembourg",
+        "price": 1250000,
+        "description": "..."
+      },
+      {
+        "id": 2,
+        "title": "Charming 2-room apartment in Belair",
+        "location": "Belair, Luxembourg",
+        "price": 850000,
+        "description": "..."
+      }
+      /* … more listings … */
+    ]
+  }
+  ```
+- **JSON-Server Endpoints**:
+  - `GET /properties` → returns all listings.
+  - `GET /properties/:id` → returns a single listing.
+  - `POST /properties` → adds a new listing.
+  - `PUT /properties/:id` → updates a listing.
+  - `DELETE /properties/:id` → deletes a listing.
+
+- **Fetch Pattern** (example in HomePage):
+  ```js
+  fetch("http://localhost:8000/properties")
+    .then(res => {
+      if (!res.ok) throw new Error("Fetch error");
+      return res.json();
+    })
+    .then(data => {
+      // handle data
+    })
+    .catch(err => {
+      // handle error
+    });
+  ```
+
+---
+
+## 9. UI/UX & Tailwind CSS
+
+1. **Responsive Design**:
+   - Use `md:` prefixes for mobile-to-desktop adjustments.
+   - Grids for cards: `grid gap-6 md:grid-cols-3`.
+
+2. **Color Theme**:
+   - Red/white/gray: `bg-red-600`, `text-red-600`, `bg-gray-100`, `bg-white`.
+
+3. **User Feedback**:
+   - **Spinner** component for loading states.
+   - **Error messages**: red text (`text-red-600`).
+   - **Success messages**: green text (`text-green-600`).
+
+4. **Forms**:
+   - Controlled `<input>` and `<textarea>` with `value` and `onChange`.
+   - `min="0"` on number input to prevent negative values.
+
+---
+
+## 10. Validation & Security
+
+- **Client-side Validation**:
+  - Checks for empty fields.
+  - Ensures price is a positive number.
+  - Displays appropriate error messages.
+
+- **ESLint**:
+  - Rules for React, Hooks, and security (plugins: `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-security`).
+
+- **User Feedback**:
+  - “⚠️ All fields are required.”
+  - “⚠️ Price must be greater than 0.”
+  - Display API or network errors clearly.
+
+---
+
+## 11. Launch & Deployment
+
+1. **Install**  
+   ```bash
+   npm install
+   ```
+2. **Run Locally**  
+   ```bash
+   npm run server    # starts JSON-Server on port 8000
+   npm run dev       # starts Vite on port 5173
+   # or
+   npm start         # runs both in parallel
+   ```
+3. **Access**  
+   Visit http://localhost:5173 to explore the app.
+
+4. **Production Build**  
+   ```bash
+   npm run build
+   ```
+   - Vite generates a `dist/` folder ready for deployment.
+   - Deploy the `dist/` folder to a static hosting service (Netlify, Vercel, GitHub Pages).
+
+---
+
+## 12. Conclusion
+
+The **Real Estate Finder** project fulfills all the requirements of the **C1617 : Frameworks JavaScript** course:
+
+- **Reusable Functional Components**  
+- **Routing** with React Router  
+- **State Management** with `useState` and `useEffect`  
+- **CRUD Operations** with JSON-Server  
+- **Responsive UI** using Tailwind CSS  
+- **User Feedback** for loading, errors, and success  
+- **Common Layout** with NavBar and Outlet  
+
+This documentation, written by **Koen Bulcke** for a **junior React developer**, explains the **logic, architecture, and data flow** in detail.
+
+*(End of document)*
